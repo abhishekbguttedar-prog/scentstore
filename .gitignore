@@ -1,3 +1,4 @@
 .env*
 !.env.example
 *.pem
+scentstore_perfume_images.zip
