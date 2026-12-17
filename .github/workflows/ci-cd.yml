@@ -1,0 +1,24 @@
+name: ScentStore CI/CD
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  build:
+    name: Build Docker Images
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Build Backend Image
+        run: docker build -t scentstore-backend ./backend
+
+      - name: Build Frontend Image
+        run: docker build -t scentstore-frontend -f frontend/Dockerfile .
