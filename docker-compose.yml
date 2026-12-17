@@ -1,0 +1,48 @@
+services:
+  db:
+    image: postgres:16
+    container_name: scentstore-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: scentstore
+      POSTGRES_USER: scentstore
+      POSTGRES_PASSWORD: scentstore_dev_password
+    volumes:
+      - scentstore-data:/var/lib/postgresql/data
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./database/sample_data.sql:/docker-entrypoint-initdb.d/02-sample-data.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U scentstore -d scentstore"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build: ./backend
+    container_name: scentstore-backend
+    restart: unless-stopped
+    environment:
+      SECRET_KEY: development-only-change-me
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: scentstore
+      DB_USER: scentstore
+      DB_PASSWORD: scentstore_dev_password
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "5001:5000"
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    container_name: scentstore-frontend
+    restart: unless-stopped
+    ports:
+      - "8081:80"
+    depends_on:
+      - backend
+
+volumes:
+  scentstore-data:
